@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: Cinema Ticket Reservation API
+  version: 1.0.0
+  description: |
+    A simple API for reserving cinema seats. 
+    Users can view available seats, reserve one or more, and cancel reservations.
+
+paths:
+  /showings/{showingId}/seats:
+    get:
+      summary: Get available seats for a showing
+      parameters:
+        - name: showingId
+          in: path
+          required: true
+          description: The ID of the movie showing
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successfully retrieved available seats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  showingId:
+                    type: string
+                  availableSeats:
+                    type: array
+                    items:
+                      type: string
+                    example: ["A1", "A2", "A3"]
+        "404":
+          description: Showing not found
+
+  /showings/{showingId}/reservations:
+    post:
+      summary: Reserve one or more seats
+      parameters:
+        - name: showingId
+          in: path
+          required: true
+          description: The ID of the movie showing
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: Seat reservation details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                seats:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - userId
+                - seats
+      responses:
+        "201":
+          description: Seats successfully reserved
+        "400":
+          description: Invalid request or seats already taken
+
+  /reservations/{reservationId}:
+    delete:
+      summary: Cancel a reservation
+      parameters:
+        - name: reservationId
+          in: path
+          required: true
+          description: The ID of the reservation
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reservation cancelled
+        "404":
+          description: Reservation not found
+        "403":
+          description: Not authorized to cancel this reservation
